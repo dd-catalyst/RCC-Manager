@@ -1,0 +1,28 @@
+*|DSPF 1.0
+* Synthetic differential input routing with asymmetric clock coupling
+.SUBCKT input_pair INP INN CLK
+*|GROUND_NET 0
+*|NET INP 27f
+*|P (INP I 0 0 10)
+*|S (INP:via 4 10) (INP:alt 4 12)
+*|I (M1:G M1 G I 0 10 10)
+R_P1 INP INP:via 12 $layer=M2
+R_P2 INP:via M1:G 8 $layer=VIA2
+R_P3 INP INP:alt 30 $layer=M3
+R_P4 INP:alt M1:G 30 $layer=M3
+C_PG M1:G 0 10f
+C_PK1 INP:via CLK:1 12f $layer=M2
+C_PK2 M1:G CLK:1 3f
+C_DIFF M1:G M2:G 2f
+*|NET INN 15f
+*|P (INN I 0 0 14)
+*|I (M2:G M2 G I 0 10 14)
+R_N INN M2:G 15
+C_NG M2:G 0 10f
+C_NK M2:G CLK:1 3f
+*|NET CLK 22f
+*|P (CLK I 0 0 0)
+*|S (CLK:1 4 9)
+R_CLK CLK CLK:1 4
+C_CLK CLK:1 0 4f
+.ENDS

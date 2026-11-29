@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rcc-manager"
+version = "0.1.0"
+description = "Trace analog IC parasitic coupling and effective resistance to DSPF elements"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+dependencies = ["scipy>=1.7"]
+
+[project.scripts]
+rcc-manager = "rcc_manager.cli:main"
+
+[tool.setuptools]
+packages = ["rcc_manager"]
