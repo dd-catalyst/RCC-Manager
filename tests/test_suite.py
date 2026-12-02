@@ -88,6 +88,8 @@ class InspectionTest(unittest.TestCase):
         self.assertEqual(changes[0]["element"], "C_PK1")
         self.assertGreater(changes[0]["improvement_ps"], 0.3)
         self.assertTrue(any(trial["improvement_ps"] < 0 for trial in changes))
+        self.assertIn("Inspect C_PK1 at DSPF line 14", html_page([r]))
+        self.assertIn("Slowest t50 (ps)", html_page([r]))
         self.assertEqual(
             {p["role"] for p in r["tables"]["Direct pin coupling by partner"]},
             {"external", "matched counterpart"},

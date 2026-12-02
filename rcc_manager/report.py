@@ -15,6 +15,46 @@ def columns(rows):
     return list(dict.fromkeys(key for row in rows for key in row))
 
 
+def pin_comparison_table(rows, metrics):
+    esc = lambda v: escape(display(v))
+    fields = (
+        ("nodes", "Physical contacts"), ("anchor", "Drive contact"),
+        ("path_ohm", "Access resistance (Ω)"), ("pin_ground_fF", "Local ground capacitance (fF)"),
+        ("pin_external_fF", "Local external coupling (fF)"), ("slowest_t50_ps", "Slowest t50 (ps)"),
+        ("max_t50_refinement_delta_ps", "t50 change after step refinement (ps)"),
+        ("first_moment_ps", "First moment (ps)"), ("lines", "DSPF lines"), ("path_status", "Access solve")
+    )
+    cards = []
+    for row in rows:
+        data = []
+        for key, label in fields:
+            a, b = (row.get(side + "_" + key) for side in ("left", "right"))
+            if a is None and b is None:
+                continue
+            delta = a-b if isinstance(a,(float,int)) and isinstance(b,(float,int)) else None
+            if key == "lines":
+                delta = None
+            data.append(f"<tr><th>{label}</th><td>{esc(a)}</td><td>{esc(b)}</td><td>{esc(delta)}</td></tr>")
+        state = {"matched": "both instances", "missing_left": "missing on left",
+                 "missing_right": "missing on right"}.get(row["status"], row["status"])
+        cards.append(f"<h3>Pin {esc(row['pin'])} · {esc(state)}</h3><div class='scroll'><table>"
+                     f"<thead><tr><th>Measurement</th><th>{esc(metrics['left'])}</th><th>{esc(metrics['right'])}</th>"
+                     "<th>Left − right</th></tr></thead><tbody>"+"".join(data)+"</tbody></table></div>")
+    return "".join(cards)
+
+
+def skew_finding(report):
+    rows = report["tables"].get("Pin skew capacitor trials", [])
+    if not rows or (rows[0].get("improvement_ps") or 0) <= 0:
+        return ""
+    row = rows[0]
+    return (f"<aside><b>Inspect {escape(row['element'])} at DSPF line {row['line']}</b>"
+            f"<br>For pin {escape(row['pin'])}, reducing this capacitor from {row['before_fF']:.4g} to "
+            f"{row['trial_fF']:.4g} fF changes the modeled left − right skew from "
+            f"{row['before_skew_ps']:.4g} to {row['trial_skew_ps']:.4g} ps. This edit gives the "
+            f"largest absolute skew reduction among the {report['metrics']['skew_trials']} tested pin/element trials.</aside>")
+
+
 def response_charts(report):
     if report["analysis"] != "RC transfer and step response":
         return ""
@@ -87,10 +127,12 @@ def html_page(reports):
                            for row in rows)
             table = (f"<div class='scroll'><table><thead><tr>{headings}</tr></thead>"
                      f"<tbody>{body}</tbody></table></div>") if rows else "<p>No entries.</p>"
+            if title=="Pin comparisons" and rows:
+                table=pin_comparison_table(rows,report["metrics"])
             open_attr = "" if title=="Waveform" else " open"
             tables.append(f"<details{open_attr}><summary>{esc(title)}</summary>{table}</details>")
         sections.append(f"<section id='s{i}'><h2>{esc(report['analysis'])}</h2><code>{esc(report['source'])}</code><dl>{cards}</dl>"
-                        + response_charts(report) + "".join(tables) + "</section>")
+                        + skew_finding(report) + response_charts(report) + "".join(tables) + "</section>")
     links = "".join(f"<a href='#s{i}'>{esc(item['analysis'])}</a>" for i, item in enumerate(reports))
     return """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>RCC Manager · DSPF report</title>
@@ -105,5 +147,6 @@ dd{margin:4px 0 0;font-size:20px;overflow-wrap:anywhere}.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;background:#fff}td,th{padding:7px 12px;text-align:left;border-bottom:1px solid #dae1db;white-space:nowrap}
 th{background:#e5ece6}td{font:13px/1.5 ui-monospace,monospace}summary{cursor:pointer;font-weight:650;padding:10px 0}
 code{overflow-wrap:anywhere}details{margin:12px 0}
+aside{padding:15px 20px;background:#e4f3eb;border-left:4px solid #167461;margin:18px 0}
 </style><header><h1>RCC Manager</h1><code>""" + esc(reports[0]["source"]) + (
         f"</code><nav>{links}</nav></header><main>{''.join(sections)}</main></html>")
