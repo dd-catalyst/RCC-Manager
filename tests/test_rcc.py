@@ -21,6 +21,11 @@ def fragment(body):
 
 
 class ParserTests(unittest.TestCase):
+    def test_wrapped_dspf_metadata(self):
+        c = fragment("*|I (M1:G M1 G I 0 -1.25\n*+ 3.75)\nR1 A M1:G 3\n")
+        self.assertEqual(c.coords["M1:G"], ("-1.25", "3.75"))
+        self.assertEqual(c.resistors[0].line, 4)
+
     def test_units_and_continuation(self):
         c = fragment("R1 A t\n+ 2megohm\nC1 t 0 1.2e-3pF\n")
         self.assertEqual(c.resistors[0].value, 2e6)

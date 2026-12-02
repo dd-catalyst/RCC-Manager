@@ -1,0 +1,11 @@
+{
+  "clock": "K",
+  "victim": "P",
+  "driver": "P",
+  "receiver": "P_RX",
+  "swing_V": 0.8,
+  "edge_ps": 20,
+  "drive_ohm": 100,
+  "matched": {"net": "N", "driver": "N", "receiver": "N_RX"},
+  "limits": {"peak_mV": 25, "path_ohm": 10, "clock_cc_delta_fF": 1, "path_delta_ohm": 1}
+}

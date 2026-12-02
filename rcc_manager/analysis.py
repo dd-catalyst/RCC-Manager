@@ -112,50 +112,40 @@ def resistance(circuit, source, sink, limit):
     net = circuit.owners[source]
     if circuit.owners[sink] != net:
         raise ValueError("endpoints belong to different nets")
+    try:
+        import numpy as np
+        from scipy.cluster.hierarchy import DisjointSet
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.linalg import spsolve
+    except ImportError as exc:
+        raise ValueError("resistance solve requires a working SciPy installation (pip install .)") from exc
+
     edges = [r for r in circuit.resistors if r.net == net]
-    parents = {}
-
-    def root(node):
-        while node in parents:
-            parent = parents[node]
-            parents[node] = parents.get(parent, parent)
-            node = parents[node]
-        return node
-
+    shorts = DisjointSet([source, sink])
     for r in edges:
+        shorts.add(r.a)
+        shorts.add(r.b)
         if r.value == 0:
-            a, b = root(r.a), root(r.b)
-            if a != b:
-                parents[a] = b
-    start, end = root(source), root(sink)
+            shorts.merge(r.a, r.b)
+    start, end = shorts[source], shorts[sink]
     result = {"source": circuit.source, "analysis": "Point-to-point resistance",
               "metrics": {"net": net, "from": source, "to": sink, "effective_ohm": 0.},
               "tables": {"Resistor contributions under 1 A": []}}
     if start == end:
         return result
 
-    graph = defaultdict(set)
+    islands = DisjointSet([start, end])
     branches = []
     for r in edges:
-        a, b = root(r.a), root(r.b)
+        a, b = shorts[r.a], shorts[r.b]
         if a != b:
             branches.append((a, b, r))
-            graph[a].add(b)
-            graph[b].add(a)
-    component, stack = {start}, [start]
-    while stack:
-        for neighbor in graph[stack.pop()]:
-            if neighbor not in component:
-                component.add(neighbor)
-                stack.append(neighbor)
-    if end not in component:
+            islands.add(a)
+            islands.add(b)
+            islands.merge(a, b)
+    if not islands.connected(start, end):
         raise ValueError(f"no resistive connection between {source} and {sink}")
-    try:
-        import numpy as np
-        from scipy.sparse import coo_matrix
-        from scipy.sparse.linalg import spsolve
-    except ImportError as exc:
-        raise ValueError("resistance solve requires a working SciPy installation (pip install .)") from exc
+    component = islands.subset(start)
 
     index = {node: i for i, node in enumerate(sorted(component - {end}))}
     rows, cols, data = [], [], []

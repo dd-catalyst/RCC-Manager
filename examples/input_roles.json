@@ -1,0 +1,4 @@
+{
+  "clocks": ["CLK"],
+  "differential_pairs": [["INP", "INN"]]
+}

@@ -14,5 +14,24 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install .
+      - if: matrix.python == '3.12'
+        run: python -m pip install ".[markers]"
       - run: python -m unittest discover -s tests -v
       - run: rcc-manager report examples/input_pair.dspf --net INP --compare INP INN --between INP M1:G -o reports/input_pair.html
+      - run: rcc-manager eco examples/clock_lane/before.dspf --brief examples/clock_lane/brief.json --after examples/clock_lane/balanced.dspf --html reports/layout-eco.html --json
+  linux-backends:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[markers]"
+      - uses: actions/checkout@v5
+        with:
+          repository: OpenTimer/Parser-SPEF
+          ref: ae991525d6a98aad2369fb13ad94d8c9eea6801f
+          path: upstream-spef
+      - run: c++ -std=c++17 -O2 -Iupstream-spef/parser-spef backends/spef.cpp -o "$RUNNER_TEMP/rcc-spef"
+      - run: cargo build --locked --release --manifest-path backends/layers/Cargo.toml
+      - run: PATH="$RUNNER_TEMP:$PWD/backends/layers/target/release:$PATH" rcc-manager verify examples --json

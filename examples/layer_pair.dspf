@@ -1,0 +1,19 @@
+*|DSPF 1.0
+.SUBCKT layer_pair A B
+*|GROUND_NET 0
+*LAYER_MAP
+*0 REF
+*1 M1
+*2 M2
+*|NET A 1.2e-14
+*|P (A B 0 1.1 1.1)
+*|S (A1 20.9 1.1)
+RA A A1 15 $M1 $w=0.2
+CAB A1 B 1.2e-14 $lvl1=1 $lvl2=2
+
+*|NET B 1.2e-14
+*|P (B B 0 1.1 1.6)
+*|S (B1 20.9 1.6)
+RB B B1 15 $M2 $w=0.2
+
+.ENDS

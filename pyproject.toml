@@ -4,12 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rcc-manager"
-version = "0.1.0"
-description = "Trace analog IC parasitic coupling and effective resistance to DSPF elements"
+version = "0.2.0"
+description = "Analog IC layout parasitic debugging, clock feedthrough and DSPF ECO sensitivity analysis"
 readme = "README.md"
 requires-python = ">=3.9"
 license = {file = "LICENSE"}
 dependencies = ["scipy>=1.7"]
+keywords = ["EDA", "DSPF", "SPEF", "analog IC", "layout", "parasitics"]
+
+[project.urls]
+Repository = "https://github.com/dd-catalyst/RCC-Manager"
+Case-study = "https://github.com/dd-catalyst/RCC-Manager/tree/main/examples/clock_lane"
+
+[project.optional-dependencies]
+markers = ["klayout>=0.30.2,<0.31"]
 
 [project.scripts]
 rcc-manager = "rcc_manager.cli:main"

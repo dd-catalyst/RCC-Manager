@@ -1,0 +1,9 @@
+[package]
+name = "rcc-dspf-layers"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+dspf-parse = { git = "https://github.com/chwa/dspf-parse", rev = "7b6915fcc27af6e38077cc6d29beaad677619eae" }
+serde_json = "1"

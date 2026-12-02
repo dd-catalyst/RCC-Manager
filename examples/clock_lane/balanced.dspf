@@ -1,0 +1,52 @@
+*|DSPF 1.0
+* Synthetic teaching model. All coordinates are micrometres.
+.SUBCKT clock_lane P N K P_RX N_RX
+*|GROUND_NET 0
+*|NET P 17f
+*|P (P I 0 0 0)
+*|S (P:1 16 0)
+R_P1 P P:1 1.92 $layer=M2
+C_PG1 P:1 0 3f
+C_PK1 P:1 K:1 1.33333333333f $layers=M2/M2 $gap_um=3 $run_um=16
+*|S (P:2 32 0)
+R_P2 P:1 P:2 1.92 $layer=M2
+C_PG2 P:2 0 3f
+C_PK2 P:2 K:2 1.33333333333f $layers=M2/M2 $gap_um=3 $run_um=16
+*|S (P:3 48 0)
+R_P3 P:2 P:3 1.92 $layer=M2
+C_PG3 P:3 0 3f
+C_PK3 P:3 K:3 1.33333333333f $layers=M2/M2 $gap_um=3 $run_um=16
+*|S (P:landing 48 0)
+*|P (P_RX O 0 52 0)
+R_PV P:3 P:landing 2 $layer=VIA2 $kind=via $cuts=4
+R_P4 P:landing P_RX 0.48 $layer=M3
+C_PG4 P_RX 0 4f
+*|NET N 17f
+*|P (N I 0 0 8)
+*|S (N:1 16 8)
+R_N1 N N:1 1.92 $layer=M2
+C_NG1 N:1 0 3f
+C_NK1 N:1 K:1 1.33333333333f $layers=M2/M2 $gap_um=3 $run_um=16
+*|S (N:2 32 8)
+R_N2 N:1 N:2 1.92 $layer=M2
+C_NG2 N:2 0 3f
+C_NK2 N:2 K:2 1.33333333333f $layers=M2/M2 $gap_um=3 $run_um=16
+*|S (N:3 48 8)
+R_N3 N:2 N:3 1.92 $layer=M2
+C_NG3 N:3 0 3f
+C_NK3 N:3 K:3 1.33333333333f $layers=M2/M2 $gap_um=3 $run_um=16
+*|S (N:landing 48 8)
+*|P (N_RX O 0 52 8)
+R_NV N:3 N:landing 2 $layer=VIA2 $kind=via $cuts=4
+R_N4 N:landing N_RX 0.48 $layer=M3
+C_NG4 N_RX 0 4f
+*|NET K 12f
+*|P (K I 0 0 4)
+C_KG K 0 4f
+*|S (K:1 16 4)
+R_K1 K K:1 1.92 $layer=M2
+*|S (K:2 32 4)
+R_K2 K:1 K:2 1.92 $layer=M2
+*|S (K:3 48 4)
+R_K3 K:2 K:3 1.92 $layer=M2
+.ENDS

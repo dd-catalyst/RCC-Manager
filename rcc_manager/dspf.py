@@ -59,6 +59,9 @@ def logical_lines(stream):
             if not parts:
                 raise ValueError(f"line {line}: continuation without a statement")
             parts.append(raw[1:].strip())
+        elif raw.startswith("*+") and parts and parts[0].startswith("*|"):
+            # DSPF metadata remains a SPICE comment on continuation lines.
+            parts.append(raw[2:].strip())
         else:
             if parts:
                 yield start, " ".join(parts)
