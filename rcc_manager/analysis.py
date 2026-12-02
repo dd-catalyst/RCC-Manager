@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from math import isfinite
+import re
 
 
 def evidence(circuit, part):
@@ -62,6 +63,52 @@ def summary(circuit, limit):
 
 def neighbors(pairs, net):
     return {b if a == net else a: value for (a, b), value in pairs.items() if net in (a, b)}
+
+
+def coupling_budget(circuit, victim, partner, limit):
+    """Sum every physical CC once. Preserve unattributed layer pairs in the budget."""
+    check_net(circuit,victim)
+    if partner is not None:
+        check_net(circuit,partner)
+        if partner==victim:
+            raise ValueError("choose a distinct coupling partner")
+    groups={}
+    total=unknown=0.
+    count=0
+    for cap in circuit.capacitors:
+        a,b=cap_nets(circuit,cap)
+        if victim not in (a,b) or a is None or b is None or a==b:
+            continue
+        other=b if a==victim else a
+        if partner is not None and other!=partner:
+            continue
+        match=re.search(r"(?:^|\s)\$layers=([^/\s]+)/([^/\s]+)(?=\s|$)",cap.annotation,re.I)
+        names=match.groups() if match else ()
+        if not names and circuit.layers:
+            levels=dict(re.findall(r"(?:^|\s)\$lvl([12])=(\d+)(?=\s|$)",cap.annotation,re.I))
+            if all(levels.get(i) in circuit.layers for i in ("1","2")):
+                names=tuple(circuit.layers[levels[i]] for i in ("1","2"))
+        layers="/".join(sorted(names)) if names else "(unannotated)"
+        value=cap.value*1e15
+        total+=value
+        count+=1
+        if not names:
+            unknown+=value
+        key=(other,layers)
+        if key not in groups:
+            groups[key]=[0.,0,cap]
+        group=groups[key]
+        group[0]+=value
+        group[1]+=1
+        if cap.value>group[2].value:
+            group[2]=cap
+    rows=[]
+    for (other,layers),(value,num,peak) in sorted(groups.items(),key=lambda item:(-item[1][0],item[0]))[:limit]:
+        rows.append(dict(partner=other,layer_pair=layers,coupling_fF=value,elements=num,
+                         share_pct=100*value/total if total else 0.,largest_fF=peak.value*1e15,**evidence(circuit,peak)))
+    return dict(schema_version=1,analysis="Coupling budget by partner and layer pair",source=circuit.source,
+                metrics=dict(victim=victim,partner=partner,total_fF=total,unannotated_fF=unknown,
+                             elements=count,groups=len(groups)),tables={"Coupling budget":rows})
 
 
 def inspect_net(circuit, net, limit):

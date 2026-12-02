@@ -27,6 +27,11 @@ class Circuit:
     ground: set = field(default_factory=lambda: {"0"})
     resistors: list = field(default_factory=list)
     capacitors: list = field(default_factory=list)
+    ports: dict = field(default_factory=dict)
+    pins: dict = field(default_factory=dict)
+    declared_cap: dict = field(default_factory=dict)
+    metadata: dict = field(default_factory=dict)
+    layers: dict = field(default_factory=dict)
 
 
 NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
@@ -75,6 +80,7 @@ def parse(stream, source="<stream>"):
     net = None
     subckt_seen = ended = instance_section = False
     names = set()
+    in_layer_map = False
 
     def claim(node, owner, line):
         prior = circuit.owners.setdefault(node, owner)
@@ -84,6 +90,17 @@ def parse(stream, source="<stream>"):
     for line, raw in logical_lines(stream):
         parts = raw.split()
         head = parts[0].upper()
+        if head == "*LAYER_MAP":
+            in_layer_map = True
+            continue
+        if in_layer_map:
+            layer = re.fullmatch(r"\*\s*(\d+)\s+(\S+)", raw)
+            if layer:
+                index, name = layer.groups()
+                if circuit.layers.setdefault(index, name) != name:
+                    raise ValueError(f"line {line}: conflicting layer map for {index}")
+                continue
+            in_layer_map = False
         if head == ".SUBCKT":
             if subckt_seen or circuit.nets or ended:
                 raise ValueError(f"line {line}: only one flat subcircuit is supported")
@@ -96,6 +113,8 @@ def parse(stream, source="<stream>"):
             if head == "*|NET":
                 raise ValueError(f"line {line}: unexpected net after end of parasitic section")
             continue
+        elif head in ("*|DESIGN", "*|VENDOR", "*|PROGRAM", "*|VERSION", "*|DSPF"):
+            circuit.metadata[head[2:].lower()] = raw[len(parts[0]):].strip().strip('"')
         elif head in ("*|GROUND_NET", "*GROUND_NET") and len(parts) == 2:
             circuit.ground.add(parts[1])
         elif head == "*|NET":
@@ -103,6 +122,8 @@ def parse(stream, source="<stream>"):
                 raise ValueError(f"line {line}: missing or duplicate net name")
             net = parts[1]
             circuit.nets[net] = line
+            if len(parts) >= 3:
+                circuit.declared_cap[net] = parts[2]
             claim(net, net, line)
         elif re.match(r"^\*\|[PSI](?=\s|\()", raw, re.I):
             groups = re.findall(r"\(([^()]*)\)", raw)
@@ -113,6 +134,10 @@ def parse(stream, source="<stream>"):
                 if not fields:
                     raise ValueError(f"line {line}: missing node name")
                 claim(fields[0], net, line)
+                if raw[2].upper()=="P":
+                    circuit.ports[fields[0]] = line
+                elif raw[2].upper()=="I" and len(fields)>=3:
+                    circuit.pins[fields[0]] = (fields[1],fields[2],line)
                 min_fields = {"S": 3, "I": 7, "P": 5}[raw[2].upper()]
                 if len(fields) >= min_fields and all(re.fullmatch(NUMBER, t) for t in fields[-2:]):
                     circuit.coords[fields[0]] = tuple(fields[-2:])

@@ -1,0 +1,9 @@
+*|DSPF 1.0
+* Two access contacts held at the same potential by the external driver.
+.SUBCKT contacts S1 S2 D
+*|NET ROUTE 1f
+*|P (S1 I 0 0 0) (S2 I 0 0 2) (D O 0 10 1)
+R1 S1 D 10 $layer=M2
+R2 S2 D 20 $layer=M3
+C1 D 0 1f
+.ENDS

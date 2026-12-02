@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rcc-manager"
-version = "0.2.0"
+version = "0.3.0"
 description = "Analog IC layout parasitic debugging, clock feedthrough and DSPF ECO sensitivity analysis"
 readme = "README.md"
 requires-python = ">=3.9"

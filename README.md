@@ -1,5 +1,9 @@
 # RCC Manager
 
+**[ParagonX feature-by-feature coverage](docs/paragonx-coverage.md)** · **[Worked case: equal pin resistance, unequal settling](examples/parasitic_review/README.md)** · **[Offline case report](https://github.com/dd-catalyst/RCC-Manager/releases/download/v0.3.0/parasitic-review.html)**
+
+v0.3 新增多接触点电阻、分层耦合预算、分布式传输与阶跃、器件引脚匹配及偏斜灵敏度、提取版本比较、提取质量与拓扑检查。六个入口均支持 JSON 和离线 HTML。公开案例用两只等接入电阻的输入管演示如何从 0.917 ps 偏斜追到一只时钟耦合电容。
+
 Open-source layout parasitic debugging for analog and mixed-signal ICs. Trace a clock glitch or a resistive bottleneck to DSPF elements, measure the drawing in KLayout, try local edits on the distributed RC network, and check a revised netlist against electrical budgets. Linux CLI, structured JSON for agents, and offline HTML for design reviews.
 
 **[Case study · The quieter input that failed matching](examples/clock_lane/README.md)** — Moving a clock route reduces a receiver peak from 99.11 to 9.06 mV but leaves 21.82 fF of differential coupling mismatch. A centred route meets both budgets. Includes three MIT-licensed synthetic GDS/DSPF pairs, the generating model and a one-command review.

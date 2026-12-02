@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import analysis, backends, diagnose
+from . import analysis, backends, diagnose, suite
 from .dspf import read
 from .markers import write_markers
 from .locate import locate
@@ -14,6 +14,7 @@ from .verify import verify
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="rcc-manager", description="Inspect parasitic networks and locate findings on layout.")
     sub = parser.add_subparsers(dest="command", required=True)
+    suite.register(sub)
     discovery = sub.add_parser("backends", help="discover server backends and commands")
     discovery.add_argument("--json", action="store_true")
     eco = sub.add_parser("eco", help="rank local layout edits and check a revised DSPF against electrical budgets")
@@ -111,6 +112,8 @@ def main(argv=None):
         if not all((args.markers, args.cell, args.coord_unit)):
             parser.error("--markers, --cell and --coord-unit must be used together")
     try:
+        if args.command in suite.COMMANDS:
+            return suite.run(args)
         if args.command == "eco":
             from .eco import review
             from .eco_report import page, text_review

@@ -17,6 +17,7 @@ jobs:
       - if: matrix.python == '3.12'
         run: python -m pip install ".[markers]"
       - run: python -m unittest discover -s tests -v
+      - run: python examples/parasitic_review/run.py --out reports/parasitic-review
       - run: rcc-manager report examples/input_pair.dspf --net INP --compare INP INN --between INP M1:G -o reports/input_pair.html
       - run: rcc-manager eco examples/clock_lane/before.dspf --brief examples/clock_lane/brief.json --after examples/clock_lane/balanced.dspf --html reports/layout-eco.html --json
   linux-backends:
